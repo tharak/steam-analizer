@@ -35,6 +35,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
+from datetime import datetime
 
 STORE_DELAY = 1.5
 SPY_DELAY = 1.1
@@ -81,6 +82,20 @@ def na(v):
     return r"\N" if v is None or v == "" else v
 
 
+def iso_date(raw):
+    """Normalize Steam's human-readable release date to the original
+    dataset's YYYY-MM-DD convention. Falls back to the raw string
+    (e.g. 'Coming soon') if it doesn't parse."""
+    if not raw:
+        return ""
+    for fmt in ("%b %d, %Y", "%d %b, %Y"):
+        try:
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return raw
+
+
 def collect_one(appid):
     d = fetch_appdetails(appid)
     time.sleep(STORE_DELAY)
@@ -107,7 +122,7 @@ def build_tables(rows):
         games.append({
             "app_id": appid,
             "name": d.get("name", ""),
-            "release_date": d.get("release_date", {}).get("date", ""),
+            "release_date": iso_date(d.get("release_date", {}).get("date", "")),
             "is_free": int(bool(d.get("is_free"))),
             "price_overview": json.dumps(d["price_overview"]) if d.get("price_overview") else r"\N",
             "languages": d.get("supported_languages", ""),

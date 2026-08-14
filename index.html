@@ -113,7 +113,7 @@ tr:hover td { background: var(--page); }
     <table id="data-table"></table>
   </div>
 
-  <p class="foot">Source: Steam Catalog Insights export (Oct 2024) — games, genres, tags, reviews, steamspy_insights tables. "Growth" = unique games released 2022–2024 vs 2019–2021 carrying that tag. Owner counts are SteamSpy bucket estimates, not exact.</p>
+  <p class="foot">Source: Steam Catalog Insights export (Oct 2024) plus a 140-game update batch merged in 2026-08-14 — games, genres, tags, reviews, steamspy_insights tables. "Growth" = unique games released 2022–2024 vs 2019–2021 carrying that tag (the 2026-08-14 batch is too small and recent to shift these trends, so the window wasn't extended). Owner counts are SteamSpy bucket estimates, not exact.</p>
 
 </div>
 </div>
@@ -141,9 +141,9 @@ const trendData = {
 };
 
 const stats = [
-  { num: "122,191", label: "games analyzed" },
-  { num: "1,744,633", label: "tag assignments" },
-  { num: "1997–2024", label: "release years covered" },
+  { num: "122,331", label: "games analyzed" },
+  { num: "1,744,642", label: "tag assignments" },
+  { num: "1997–2026", label: "release years covered" },
   { num: "22", label: "trending tags shortlisted" },
 ];
 

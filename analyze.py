@@ -13,7 +13,7 @@ CSV_OPTS = dict(escapechar="\\", doublequote=False)
 games = pd.read_csv(f"{BASE}/games/games.csv", usecols=["app_id","name","release_date","is_free","type"],
                      dtype={"app_id":"int64","is_free":"str","type":"str"}, low_memory=False, **CSV_OPTS)
 games = games[games["type"]=="game"].copy()
-games["release_date"] = pd.to_datetime(games["release_date"], errors="coerce")
+games["release_date"] = pd.to_datetime(games["release_date"], errors="coerce", format="mixed")
 games["release_year"] = games["release_date"].dt.year
 
 genres = pd.read_csv(f"{BASE}/genres/genres.csv", dtype={"app_id":"int64","genre":"str"}, **CSV_OPTS)
