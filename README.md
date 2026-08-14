@@ -1,5 +1,7 @@
-# Steam Catalog Insights (October 2024)
+# Steam Catalog Insights (October 2024, +140 games as of 2026-08-14)
 This repository contains CSV files exported from a SQL database of video game data, covering categories, descriptions, game details, genres, promotional materials, reviews, SteamSpy insights, and tags.
+
+The catalog is the October 2024 snapshot plus a 140-game update batch merged in on 2026-08-14, collected with [`fetch_steam_update.py`](fetch_steam_update.py) — see [`updates/2026-08-14/README.md`](updates/2026-08-14/README.md) for what was added and how.
 
 ## File Description
 Each CSV file corresponds to a table from the Steam catalog dataset. The files have been compressed into ZIP archives for easier download. You can unzip them and import these CSV files into any database or use them directly for data analysis.
