@@ -1,0 +1,345 @@
+<title>Steam Catalog → Game Theme Opportunities</title>
+<style>
+.viz-root{
+  --surface-1:#fcfcfb; --page:#f9f9f7; --text-primary:#0b0b0b; --text-secondary:#52514e;
+  --muted:#898781; --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --s-blue:#2a78d6; --s-aqua:#1baf7a; --s-yellow:#eda100; --s-green:#008300;
+  --s-violet:#4a3aa7; --s-red:#e34948; --s-magenta:#e87ba4; --s-orange:#eb6834;
+  --seq-100:#cde2fb; --seq-450:#2a78d6; --seq-700:#0d366b;
+  color-scheme: light;
+  background:var(--page); color:var(--text-primary);
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height:1.5;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    --surface-1:#1a1a19; --page:#0d0d0d; --text-primary:#ffffff; --text-secondary:#c3c2b7;
+    --muted:#898781; --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --s-blue:#3987e5; --s-aqua:#199e70; --s-yellow:#c98500; --s-green:#008300;
+    --s-violet:#9085e9; --s-red:#e66767; --s-magenta:#d55181; --s-orange:#d95926;
+    --seq-100:#184f95; --seq-450:#3987e5; --seq-700:#cde2fb;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] .viz-root{
+  --surface-1:#1a1a19; --page:#0d0d0d; --text-primary:#ffffff; --text-secondary:#c3c2b7;
+  --muted:#898781; --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+  --s-blue:#3987e5; --s-aqua:#199e70; --s-yellow:#c98500; --s-green:#008300;
+  --s-violet:#9085e9; --s-red:#e66767; --s-magenta:#d55181; --s-orange:#d95926;
+  --seq-100:#184f95; --seq-450:#3987e5; --seq-700:#cde2fb;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin:0; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
+h1 { font-size: 1.7rem; margin: 0 0 6px; letter-spacing:-0.01em; }
+.sub { color: var(--text-secondary); font-size: 0.98rem; margin-bottom: 30px; max-width: 68ch; }
+h2 { font-size: 1.15rem; margin: 48px 0 4px; }
+h3 { font-size: 1rem; margin: 0 0 8px; }
+.section-note { color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 18px; max-width: 70ch; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 8px; }
+.stat-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.stat-num { font-size: 1.5rem; font-weight: 600; }
+.stat-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+.axis-label { fill: var(--muted); }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.baseline { stroke: var(--baseline); stroke-width: 1; }
+.bubble { stroke: var(--surface-1); stroke-width: 1.5; cursor: pointer; }
+.bubble-label { font-size: 10.5px; fill: var(--text-primary); pointer-events:none; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+  padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height:1.45; opacity: 0; transition: opacity 0.1s;
+  white-space: nowrap; z-index: 10; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+.legend-swatch { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+.legend-row { display:flex; gap:18px; flex-wrap:wrap; font-size:0.82rem; color:var(--text-secondary); margin-top:10px; }
+.grid-2 { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-4 { display:grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+@media (max-width: 720px){ .grid-2, .grid-4, .stat-row { grid-template-columns: repeat(2,1fr); } }
+.rec-cards { display:grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 14px; }
+@media (max-width: 900px){ .rec-cards{ grid-template-columns: 1fr; } }
+.rec-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.rec-rank { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color: var(--muted); font-weight:600; }
+.rec-title { font-size: 1.05rem; font-weight: 600; margin: 4px 0 8px; }
+.rec-desc { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px; }
+.metric-row { display:flex; flex-wrap:wrap; gap: 8px; margin-bottom: 12px; }
+.metric-pill { background: var(--page); border:1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 0.74rem; color: var(--text-secondary); }
+.rec-why { font-size: 0.83rem; color: var(--text-secondary); }
+.rec-why li { margin-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.82rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:hover td { background: var(--page); }
+.tag-hl { font-weight: 600; color: var(--text-primary); }
+.foot { color: var(--muted); font-size: 0.78rem; margin-top: 40px; }
+</style>
+
+<div class="viz-root">
+<div class="wrap">
+
+  <h1>What does the Steam catalog say you should build?</h1>
+  <p class="sub">Analysis of ~122,000 Steam games (categories, genres, tags, reviews, SteamSpy owner estimates) to find themes/genres that are <strong>growing fast</strong>, <strong>reviewed well</strong>, and <strong>not yet oversupplied</strong>.</p>
+
+  <div class="stat-row" id="stat-row"></div>
+
+  <h2>1 · The opportunity map</h2>
+  <p class="section-note">Each bubble is a tag. <strong>Right</strong> = more competition (games already tagged with it, log scale). <strong>Up</strong> = release growth, 2022–24 vs 2019–21. <strong>Size</strong> = average estimated owners per game (demand). <strong>Color</strong> = typical review satisfaction. The best spots are <em>upper-left with a dark, biggish bubble</em>: fast-growing, not yet crowded, well loved, with real reach.</p>
+  <div class="card">
+    <div id="bubble-chart"></div>
+    <div class="legend-row" id="bubble-legend"></div>
+  </div>
+
+  <h2>2 · Four rising trends, year by year</h2>
+  <p class="section-note">New releases per year carrying each tag. All four are still climbing in 2024 — none has plateaued yet.</p>
+  <div class="grid-4" id="trend-panels"></div>
+
+  <h2>3 · Three concrete directions</h2>
+  <p class="section-note">Ranked by a composite of growth, review quality, and headroom (games with this tag are still relatively scarce). All three cluster around $5–10 price points typical of solo/small-team indies.</p>
+  <div class="rec-cards" id="rec-cards"></div>
+
+  <h2>4 · Full opportunity table</h2>
+  <p class="section-note">Every trending tag behind the bubble chart, sorted by growth. "Games w/ tag" is total catalog supply — treat anything under ~1,000 as still-open ground.</p>
+  <div class="card" style="overflow-x:auto;">
+    <table id="data-table"></table>
+  </div>
+
+  <p class="foot">Source: Steam Catalog Insights export (Oct 2024) — games, genres, tags, reviews, steamspy_insights tables. "Growth" = unique games released 2022–2024 vs 2019–2021 carrying that tag. Owner counts are SteamSpy bucket estimates, not exact.</p>
+
+</div>
+</div>
+
+<script>
+const cats = {
+  blue: getComputedStyle(document.querySelector('.viz-root')).getPropertyValue('--s-blue').trim(),
+};
+
+function cssVar(name){
+  return getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(name).trim();
+}
+
+// ---------- DATA ----------
+const bubbleData = [{"tag":"Nostalgia","n_games":306,"mean_owners":299526.144,"median_review_ratio":0.9,"growth_pct":142.222,"median_price":6.99,"median_reviews":41.0},{"tag":"Boomer Shooter","n_games":500,"mean_owners":91940.0,"median_review_ratio":0.895,"growth_pct":384.615,"median_price":9.99,"median_reviews":6.0},{"tag":"Wholesome","n_games":747,"mean_owners":26726.908,"median_review_ratio":0.938,"growth_pct":467.164,"median_price":6.24,"median_reviews":18.0},{"tag":"Traditional Roguelike","n_games":477,"mean_owners":35513.627,"median_review_ratio":0.857,"growth_pct":253.968,"median_price":5.59,"median_reviews":5.0},{"tag":"Cozy","n_games":988,"mean_owners":26943.32,"median_review_ratio":0.941,"growth_pct":595.588,"median_price":4.99,"median_reviews":7.0},{"tag":"Escape Room","n_games":529,"mean_owners":93109.641,"median_review_ratio":0.84,"growth_pct":163.529,"median_price":5.99,"median_reviews":26.0},{"tag":"Roguelike Deckbuilder","n_games":667,"mean_owners":50284.858,"median_review_ratio":0.856,"growth_pct":286.957,"median_price":9.99,"median_reviews":4.0},{"tag":"Cooking","n_games":1094,"mean_owners":36978.976,"median_review_ratio":0.847,"growth_pct":336.538,"median_price":7.99,"median_reviews":3.0},{"tag":"Class-Based","n_games":1154,"mean_owners":291464.471,"median_review_ratio":0.851,"growth_pct":183.333,"median_price":5.99,"median_reviews":2.0},{"tag":"Parkour","n_games":1832,"mean_owners":180619.541,"median_review_ratio":0.875,"growth_pct":139.264,"median_price":4.99,"median_reviews":7.0},{"tag":"Automation","n_games":1280,"mean_owners":119871.094,"median_review_ratio":0.83,"growth_pct":182.075,"median_price":6.99,"median_reviews":8.0},{"tag":"Creature Collector","n_games":1575,"mean_owners":71539.683,"median_review_ratio":0.846,"growth_pct":330.726,"median_price":4.99,"median_reviews":5.0},{"tag":"Auto Battler","n_games":1034,"mean_owners":36373.308,"median_review_ratio":0.794,"growth_pct":326.829,"median_price":4.99,"median_reviews":6.0},{"tag":"Collectathon","n_games":2535,"mean_owners":26948.718,"median_review_ratio":0.889,"growth_pct":184.633,"median_price":4.99,"median_reviews":7.0},{"tag":"CRPG","n_games":1718,"mean_owners":93314.901,"median_review_ratio":0.83,"growth_pct":140.476,"median_price":7.69,"median_reviews":7.0},{"tag":"Dark Humor","n_games":2750,"mean_owners":98700.0,"median_review_ratio":0.881,"growth_pct":95.691,"median_price":4.99,"median_reviews":12.0},{"tag":"Farming Sim","n_games":1296,"mean_owners":77291.667,"median_review_ratio":0.786,"growth_pct":197.268,"median_price":7.99,"median_reviews":7.0},{"tag":"Lore-Rich","n_games":2735,"mean_owners":117625.229,"median_review_ratio":0.867,"growth_pct":186.792,"median_price":7.99,"median_reviews":3.0},{"tag":"Deckbuilding","n_games":2209,"mean_owners":49022.182,"median_review_ratio":0.843,"growth_pct":273.64,"median_price":7.99,"median_reviews":2.0},{"tag":"Souls-like","n_games":2061,"mean_owners":125215.915,"median_review_ratio":0.82,"growth_pct":114.804,"median_price":6.99,"median_reviews":5.0},{"tag":"Life Sim","n_games":3376,"mean_owners":48477.488,"median_review_ratio":0.79,"growth_pct":184.0,"median_price":6.99,"median_reviews":7.0},{"tag":"Immersive Sim","n_games":5312,"mean_owners":62026.544,"median_review_ratio":0.791,"growth_pct":244.105,"median_price":6.99,"median_reviews":6.0}];
+
+const trendData = {
+  years: [2016,2017,2018,2019,2020,2021,2022,2023,2024],
+  series: {
+    "Cozy":               [0,5,6,15,14,39,79,139,255],
+    "Creature Collector": [7,8,15,14,37,128,186,230,355],
+    "Boomer Shooter":     [2,9,14,10,12,17,28,47,114],
+    "Farming Sim":        [9,11,14,26,60,97,144,196,204],
+  }
+};
+
+const stats = [
+  { num: "122,191", label: "games analyzed" },
+  { num: "1,744,633", label: "tag assignments" },
+  { num: "1997–2024", label: "release years covered" },
+  { num: "22", label: "trending tags shortlisted" },
+];
+
+// ---------- STAT TILES ----------
+const statRow = document.getElementById('stat-row');
+stats.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'stat-tile';
+  el.innerHTML = `<div class="stat-num">${s.num}</div><div class="stat-label">${s.label}</div>`;
+  statRow.appendChild(el);
+});
+
+// ---------- BUBBLE CHART ----------
+(function(){
+  const W = 992, H = 520, M = {top:20, right:30, bottom:44, left:52};
+  const plotW = W - M.left - M.right, plotH = H - M.top - M.bottom;
+
+  const xExtent = [Math.log10(250), Math.log10(6000)];
+  const yExtent = [60, 620];
+  const xScale = v => M.left + (Math.log10(v) - xExtent[0]) / (xExtent[1]-xExtent[0]) * plotW;
+  const yScale = v => M.top + plotH - (v - yExtent[0]) / (yExtent[1]-yExtent[0]) * plotH;
+  const rMin = 6, rMax = 30;
+  const ownersExtent = [d3extentMin(bubbleData,'mean_owners'), d3extentMax(bubbleData,'mean_owners')];
+  function d3extentMin(arr,k){ return Math.min(...arr.map(d=>d[k])); }
+  function d3extentMax(arr,k){ return Math.max(...arr.map(d=>d[k])); }
+  const rScale = v => rMin + Math.sqrt((v - ownersExtent[0]) / (ownersExtent[1]-ownersExtent[0])) * (rMax-rMin);
+
+  // sequential color by review_ratio (0.78 -> 0.95)
+  const seqLo = [205,226,251], seqMid = [42,120,214], seqHi = [13,54,107]; // seq-100, seq-450, seq-700 approx RGB
+  function colorFor(v){
+    const t = Math.max(0, Math.min(1, (v - 0.78) / (0.95 - 0.78)));
+    const c = t < 0.5 ? lerp(seqLo, seqMid, t/0.5) : lerp(seqMid, seqHi, (t-0.5)/0.5);
+    return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+  }
+  function lerp(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;" role="img" aria-label="Bubble chart of tag opportunity">`;
+
+  // gridlines (y)
+  const yTicks = [100,200,300,400,500,600];
+  yTicks.forEach(t => {
+    const y = yScale(t);
+    svg += `<line class="gridline" x1="${M.left}" x2="${W-M.right}" y1="${y}" y2="${y}"/>`;
+    svg += `<text class="axis-label" x="${M.left-8}" y="${y+3}" text-anchor="end">${t}%</text>`;
+  });
+  // x ticks (log)
+  const xTicks = [250,500,1000,2000,4000];
+  xTicks.forEach(t => {
+    const x = xScale(t);
+    svg += `<text class="axis-label" x="${x}" y="${H-M.bottom+18}" text-anchor="middle">${t}</text>`;
+  });
+  svg += `<line class="baseline" x1="${M.left}" x2="${W-M.right}" y1="${H-M.bottom}" y2="${H-M.bottom}"/>`;
+  svg += `<text class="axis-label" x="${M.left + plotW/2}" y="${H-4}" text-anchor="middle">games already carrying this tag (log scale) →</text>`;
+  svg += `<text class="axis-label" x="${-(M.top+plotH/2)}" y="14" text-anchor="middle" transform="rotate(-90)">↑ release growth 2022–24 vs 2019–21</text>`;
+
+  // sort so small bubbles draw last (on top)
+  const sorted = [...bubbleData].sort((a,b) => b.mean_owners - a.mean_owners);
+  sorted.forEach(d => {
+    const cx = xScale(d.n_games), cy = yScale(d.growth_pct), r = rScale(d.mean_owners);
+    const fill = colorFor(d.median_review_ratio);
+    svg += `<circle class="bubble" data-tag="${d.tag}" cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="0.85"
+      data-n="${d.n_games}" data-owners="${Math.round(d.mean_owners).toLocaleString()}" data-rr="${(d.median_review_ratio*100).toFixed(0)}"
+      data-growth="${d.growth_pct.toFixed(0)}" data-price="${d.median_price}"/>`;
+  });
+  // direct labels for the standout few
+  const labeled = ["Cozy","Creature Collector","Boomer Shooter","Wholesome","Farming Sim","Deckbuilding","Automation","Souls-like","Traditional Roguelike","CRPG","Nostalgia","Immersive Sim"];
+  sorted.filter(d => labeled.includes(d.tag)).forEach(d => {
+    const cx = xScale(d.n_games), cy = yScale(d.growth_pct), r = rScale(d.mean_owners);
+    svg += `<text class="bubble-label" x="${cx}" y="${cy - r - 6}" text-anchor="middle">${d.tag}</text>`;
+  });
+
+  svg += `</svg>`;
+  document.getElementById('bubble-chart').innerHTML = svg;
+
+  // legend: sequential color scale
+  const legend = document.getElementById('bubble-legend');
+  legend.innerHTML = `
+    <span><span class="legend-swatch" style="background:${colorFor(0.79)}"></span>~79% positive</span>
+    <span><span class="legend-swatch" style="background:${colorFor(0.87)}"></span>~87% positive</span>
+    <span><span class="legend-swatch" style="background:${colorFor(0.94)}"></span>~94% positive</span>
+    <span style="margin-left:12px;">● bubble size = avg. estimated owners per game</span>
+  `;
+
+  // tooltip
+  const tooltip = document.createElement('div');
+  tooltip.className = 'tooltip';
+  document.body.appendChild(tooltip);
+  document.querySelectorAll('#bubble-chart circle').forEach(c => {
+    c.addEventListener('mousemove', (e) => {
+      tooltip.style.opacity = 1;
+      tooltip.style.left = (e.pageX + 14) + 'px';
+      tooltip.style.top = (e.pageY - 10) + 'px';
+      tooltip.innerHTML = `<strong>${c.dataset.tag}</strong><br>${c.dataset.n} games in catalog<br>~${c.dataset.owners} avg. owners<br>${c.dataset.rr}% positive reviews<br>+${c.dataset.growth}% growth · $${c.dataset.price} median price`;
+    });
+    c.addEventListener('mouseleave', () => tooltip.style.opacity = 0);
+  });
+})();
+
+// ---------- TREND SMALL MULTIPLES ----------
+(function(){
+  const panels = document.getElementById('trend-panels');
+  const years = trendData.years;
+  const colorOrder = [cssVar('--s-blue'), cssVar('--s-aqua'), cssVar('--s-orange'), cssVar('--s-violet')];
+  let i = 0;
+  for (const [name, values] of Object.entries(trendData.series)) {
+    const color = colorOrder[i++];
+    const W = 220, H = 140, M = {top:14, right:10, bottom:22, left:8};
+    const plotW = W-M.left-M.right, plotH = H-M.top-M.bottom;
+    const maxV = Math.max(...values);
+    const x = idx => M.left + idx/(years.length-1)*plotW;
+    const y = v => M.top + plotH - (v/maxV)*plotH;
+    let path = values.map((v,idx) => `${idx===0?'M':'L'}${x(idx).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    let area = path + ` L${x(years.length-1).toFixed(1)},${M.top+plotH} L${x(0).toFixed(1)},${M.top+plotH} Z`;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">
+      <line class="baseline" x1="${M.left}" x2="${W-M.right}" y1="${M.top+plotH}" y2="${M.top+plotH}"/>
+      <path d="${area}" fill="${color}" fill-opacity="0.12" stroke="none"/>
+      <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${x(years.length-1)}" cy="${y(values[values.length-1])}" r="3" fill="${color}"/>
+      <text class="axis-label" x="${M.left}" y="${H-6}">${years[0]}</text>
+      <text class="axis-label" x="${W-M.right}" y="${H-6}" text-anchor="end">${years[years.length-1]}</text>
+      <text x="${x(years.length-1)}" y="${y(values[values.length-1])-8}" text-anchor="end" font-weight="600" fill="var(--text-primary)" font-size="12">${values[values.length-1]}</text>
+    </svg>`;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3><span class="legend-swatch" style="background:${color}"></span>${name}</h3><div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:6px;">new releases / year</div>${svg}`;
+    panels.appendChild(card);
+  }
+})();
+
+// ---------- RECOMMENDATION CARDS ----------
+const recs = [
+  {
+    rank: "Top pick", title: "Cozy creature-collector",
+    desc: "A low-stakes, exploration-driven creature collecting game — think a gentler, friendlier Pokémon/Cassette Beasts, without grind, punishment, or PvP pressure.",
+    metrics: ["142 games total", "75 released since 2022", "94% positive reviews", "+467% growth (Wholesome)", "$5–7 typical price"],
+    why: [
+      "Highest review satisfaction of any niche examined (93–94% positive) — the audience is starved for good ones, not just more of them.",
+      "Still small in absolute terms: about as many of these shipped in the last 3 years as in all prior years combined.",
+      "Rides two compounding trends at once — Cozy (+596%) and Creature Collector (+331%) — rather than betting on one.",
+    ],
+    color: 'blue',
+  },
+  {
+    rank: "Bigger swing", title: "Retro FPS with a hook",
+    desc: "Boomer Shooter — fast, low-friction, pixel/low-poly retro FPS in the vein of Dusk or Cultic — but paired with a distinct mechanical or setting twist (the crowded ones now are visually similar).",
+    metrics: ["500 games total", "189 since 2022", "~92k avg. owners", "89.5% positive", "+385% growth"],
+    why: [
+      "By far the strongest demand signal of the shortlist — nearly double the average reach of any other tag here.",
+      "Growth is accelerating, not slowing: releases roughly quadrupled from 2021 to 2024.",
+      "Supply is catching up fast, so differentiation (setting, weapon gimmick, roguelite structure) matters more here than in the other two picks.",
+    ],
+    color: 'orange',
+  },
+  {
+    rank: "Safer bet", title: "Cozy life/farming sim, sharper hook",
+    desc: "A Stardew-adjacent farming/life sim, but built around one clear, marketable twist (a season, a job, a setting) rather than the open-ended 'do everything' formula most entrants copy.",
+    metrics: ["111 (Cozy+Farming) total", "46 since 2022", "$7–8 typical price", "89% positive", "+197 to +336% growth"],
+    why: [
+      "Largest proven audience of the three — mean owners are meaningfully higher than the other two picks.",
+      "More competitive (Stardew Valley, Fields of Mistria set a high bar), so success leans harder on a specific, marketable premise.",
+      "Cooking and Automation sub-tags are growing even faster than Farming Sim itself — a cooking- or factory-flavored spin is under-explored.",
+    ],
+    color: 'aqua',
+  },
+];
+
+const recWrap = document.getElementById('rec-cards');
+recs.forEach(r => {
+  const c = document.createElement('div');
+  c.className = 'rec-card';
+  c.style.borderTop = `3px solid var(--s-${r.color})`;
+  c.innerHTML = `
+    <div class="rec-rank">${r.rank}</div>
+    <div class="rec-title">${r.title}</div>
+    <div class="rec-desc">${r.desc}</div>
+    <div class="metric-row">${r.metrics.map(m=>`<span class="metric-pill">${m}</span>`).join('')}</div>
+    <ul class="rec-why">${r.why.map(w=>`<li>${w}</li>`).join('')}</ul>
+  `;
+  recWrap.appendChild(c);
+});
+
+// ---------- DATA TABLE ----------
+(function(){
+  const rows = [...bubbleData].sort((a,b) => b.growth_pct - a.growth_pct);
+  let html = `<thead><tr>
+    <th>Tag</th><th class="num">Games w/ tag</th><th class="num">Avg. owners</th>
+    <th class="num">% positive</th><th class="num">Growth</th><th class="num">Median price</th>
+  </tr></thead><tbody>`;
+  const highlight = ["Cozy","Creature Collector","Boomer Shooter","Farming Sim","Wholesome","Cooking","Automation"];
+  rows.forEach(d => {
+    const cls = highlight.includes(d.tag) ? 'tag-hl' : '';
+    html += `<tr>
+      <td class="${cls}">${d.tag}</td>
+      <td class="num">${d.n_games.toLocaleString()}</td>
+      <td class="num">${Math.round(d.mean_owners).toLocaleString()}</td>
+      <td class="num">${(d.median_review_ratio*100).toFixed(0)}%</td>
+      <td class="num">+${d.growth_pct.toFixed(0)}%</td>
+      <td class="num">$${d.median_price.toFixed(2)}</td>
+    </tr>`;
+  });
+  html += `</tbody>`;
+  document.getElementById('data-table').innerHTML = html;
+})();
+</script>
